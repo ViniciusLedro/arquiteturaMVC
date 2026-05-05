@@ -1,0 +1,33 @@
+import { Request, Response } from "express";
+import { stack } from "../models/instances";
+import { StackView } from "../views/StackView";
+
+export class StackController {
+  public add(req: Request, res: Response): void {
+    const { item } = req.body;
+    if (item === undefined) return StackView.missingItem(res);
+    stack.add(item);
+    StackView.added(res)
+  }
+
+  public remove(_req: Request, res: Response): void {
+    const removed = stack.remove();
+    if (removed === undefined) return StackView.empty(res);
+    StackView.removed(res, removed);
+  }
+
+  public peek(_req: Request, res: Response): void {
+    const top = stack.peek();
+    if (top === undefined) return StackView.empty(res);
+    StackView.top(res, top);
+  }
+
+  public getAll(_req: Request, res: Response): void {
+    StackView.all(res, stack.getId(), stack.name, stack.getSize(), stack.getItems());
+  }
+
+  public clear(_req: Request, res: Response): void {
+    stack.clear();
+    StackView.cleared(res);
+  }
+}
